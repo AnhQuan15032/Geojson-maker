@@ -38,6 +38,14 @@ export. No sign-in, no storage, no cloud.
   opacity, dash patterns and line styling are retained without crop-edge clipping.
   A separate **PNG (Pixel Perfect)** option produces hard 1:1 pixels with no
   antialiased edge pixels; diagonals may look stepped.
+- **Full Map PNG export.** Export the active raster basemap and visible tile
+  overlays together with drawn shapes, set a custom size, and move the export
+  seam with *Center longitude* (180° keeps Russia whole; the editor view is not
+  shifted). Outputs larger than 4096 px or 16 megapixels are packaged as
+  2048 px PNG tiles in a ZIP with a manifest. The editor itself has no map
+  bounds; tiled PNG exports support up to 512 million pixels (browser/network
+  resources still apply). The chosen raster tile provider must allow CORS;
+  MapLibre vector styles are not supported by this exporter yet.
 - When an image is selected, Export downloads both the `.xml` and its matching
   SHA-1-named image sidecar. Import the image into Alight Motion first so its
   `am-internal:///…` link can resolve. XML references (but cannot embed) the

@@ -9,6 +9,7 @@ All notable changes to GeoJSON Studio are documented here.
 - **Viewport presets.** Animate projects now fit and export to 9:16, 4:5 (1080×1350), 1:1, 4:3, 3:2 or 16:9 canvases.
 - **No duplicate region slots.** Assigning a drawn region to another morph clears its older From/To slot but leaves the map layer intact.
 - **Duplicate selected shapes.** A new Layers-panel button, alongside Draw quick tools and Ctrl+D, creates a copy with the source appearance intact and selects it.
+- **Full Map PNG export.** Export the active raster basemap and visible tile overlays with drawn shapes; choose dimensions and a center longitude to shift the exported world seam (180° keeps Russia together). The live editor is not shifted and remains unbounded for panning. Larger exports are assembled as 2048 px PNG tiles in a ZIP with a manifest rather than a single oversized canvas. Up to 512 million pixels are accepted subject to browser/network resources; the chosen raster tile provider must allow CORS, and MapLibre vector styles are not supported yet.
 - A flag export downloads the `.xml` and a matching SHA-1-named image sidecar. Import the image into Alight Motion first so the project’s `am-internal:///…` media reference can resolve. The XML references the asset; it does not embed the image bytes. This media-link / clipping-mask flow is based on Alight Motion’s public serializer and renderer source and has not yet been verified inside the Alight Motion app.
 
 ### Fixed
@@ -16,7 +17,7 @@ All notable changes to GeoJSON Studio are documented here.
 - Added **PNG (Pixel Perfect)** as a separate hard-edge export: it rasterizes fill/stroke separately at 1:1 map-pixel scale and removes antialias coverage while preserving the layer’s intended opacity. Diagonals may look stepped; the standard transparent export remains smoothly antialiased.
 
 ### Changed
-- Tests: 152 (including flag media, transform/mask XML, sidecar downloads, morph-slot handling, appearance-preserving Layers duplication, viewport fitting, PNG renderer styles and hard-edge alpha coverage).
+- Tests: 155 (including the full-map PNG seam-wrapping and ZIP tile archive helpers, flag media, transform/mask XML, sidecar downloads, morph-slot handling, appearance-preserving Layers duplication, viewport fitting, PNG renderer styles and hard-edge alpha coverage).
 
 ## [1.5.2] — 2026-10-15 — Merge: a Merge button on the map, no loss of detail
 

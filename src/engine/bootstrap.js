@@ -350,6 +350,9 @@ export function initMap() {
   S.map = L.map('map', {
     zoomControl: false,
     attributionControl: false,
+    // Keep the editor freely pannable; the PNG exporter shifts its own world copy.
+    maxBounds: null,
+    worldCopyJump: false,
     preferCanvas: true,
     // canvas handles hundreds of country polygons far better than SVG
     // Large padding + tight hit tolerance: fewer redraws, cheaper click tests

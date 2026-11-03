@@ -78,6 +78,9 @@ import {
   downloadTransparentPNG,
 } from './exporters/png.js';
 import {
+  downloadWorldPNG,
+} from './exporters/worldPng.js';
+import {
   downloadSVG,
 } from './exporters/svg.js';
 import {
@@ -237,6 +240,7 @@ const actions = {
   downloadGeoJSON,
   downloadSVG,
   downloadTransparentPNG,
+  downloadWorldPNG,
   downloadXML,
   duplicateSelectedShape,
   endTutorial,

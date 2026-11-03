@@ -194,17 +194,28 @@ function forEachPath(coordinates, visit) {
   coordinates.forEach((part) => forEachPath(part, visit));
 }
 
-function canvasPoint(latlng, offsetX, offsetY) {
-  const point = S.map.latLngToContainerPoint(latlng);
+export function wrapLongitudeNear(longitude, referenceLongitude) {
+  const delta = ((Number(longitude) - Number(referenceLongitude) + 540) % 360 + 360) % 360 - 180;
+  return Number(referenceLongitude) + delta;
+}
+
+/** A numeric wrap argument fixes one world copy across tiles; true uses this map's center. */
+function canvasPoint(latlng, offsetX, offsetY, map = S.map, wrapLongitude = false) {
+  const shouldWrap = wrapLongitude !== false && wrapLongitude !== null && wrapLongitude !== undefined;
+  const referenceLongitude = typeof wrapLongitude === 'number'
+    ? wrapLongitude
+    : shouldWrap ? map.getCenter().lng : 0;
+  const lng = shouldWrap ? wrapLongitudeNear(latlng.lng, referenceLongitude) : latlng.lng;
+  const point = map.latLngToContainerPoint(L.latLng(latlng.lat, lng));
   return [point.x - offsetX, point.y - offsetY];
 }
 
-function appendOpenPath(ctx, line, offsetX, offsetY) {
+function appendOpenPath(ctx, line, offsetX, offsetY, map = S.map, wrapLongitude = false) {
   if (!Array.isArray(line) || line.length === 0) return;
   let started = false;
   for (const latlng of line) {
     if (!isLatLng(latlng)) continue;
-    const [x, y] = canvasPoint(latlng, offsetX, offsetY);
+    const [x, y] = canvasPoint(latlng, offsetX, offsetY, map, wrapLongitude);
     if (!started) {
       ctx.moveTo(x, y);
       started = true;
@@ -214,7 +225,7 @@ function appendOpenPath(ctx, line, offsetX, offsetY) {
   }
 }
 
-export function drawVectorLayerToCanvas(ctx, layer, offsetX, offsetY, paint = 'both') {
+export function drawVectorLayerToCanvas(ctx, layer, offsetX, offsetY, paint = 'both', map = S.map, wrapLongitudes = false) {
   const opts = layer.options || {};
   const props = layer.feature && layer.feature.properties || {};
   const fillColor = opts.fillColor || props.fill || opts.color || props.stroke || PREVIEW_COLOR;
@@ -237,7 +248,7 @@ export function drawVectorLayerToCanvas(ctx, layer, offsetX, offsetY, paint = 'b
   if (typeof ctx.setLineDash === 'function') ctx.setLineDash(dashArray);
 
   if (layer instanceof L.Polygon) {
-    renderPolygonPath(ctx, layer.getLatLngs(), offsetX, offsetY);
+    renderPolygonPath(ctx, layer.getLatLngs(), offsetX, offsetY, map, wrapLongitudes);
     if (canFill) {
       ctx.globalAlpha = baseAlpha * fillOpacity;
       ctx.fillStyle = fillColor;
@@ -249,14 +260,14 @@ export function drawVectorLayerToCanvas(ctx, layer, offsetX, offsetY, paint = 'b
       ctx.stroke();
     }
   } else if (layer instanceof L.Polyline) {
-    renderLinePath(ctx, layer.getLatLngs(), offsetX, offsetY);
+    renderLinePath(ctx, layer.getLatLngs(), offsetX, offsetY, map, wrapLongitudes);
     if (canStroke) {
       ctx.globalAlpha = baseAlpha * strokeOpacity;
       ctx.strokeStyle = strokeColor;
       ctx.stroke();
     }
   } else if (layer instanceof L.CircleMarker) {
-    const point = canvasPoint(layer.getLatLng(), offsetX, offsetY);
+    const point = canvasPoint(layer.getLatLng(), offsetX, offsetY, map, wrapLongitudes);
     const radius = layer instanceof L.Circle && Number.isFinite(layer._radius)
       ? Math.max(0, layer._radius)
       : Math.max(0, readNumber(layer.getRadius(), 6));
@@ -273,7 +284,7 @@ export function drawVectorLayerToCanvas(ctx, layer, offsetX, offsetY, paint = 'b
       ctx.stroke();
     }
   } else if (layer instanceof L.Marker) {
-    const point = canvasPoint(layer.getLatLng(), offsetX, offsetY);
+    const point = canvasPoint(layer.getLatLng(), offsetX, offsetY, map, wrapLongitudes);
     ctx.beginPath();
     ctx.arc(point[0], point[1], 6, 0, Math.PI * 2);
     if (canFill) {
@@ -298,19 +309,19 @@ function parseDashArray(value) {
   return values.filter((number) => Number.isFinite(number) && number >= 0);
 }
 
-export function renderPolygonPath(ctx, latlngs, offsetX, offsetY) {
+export function renderPolygonPath(ctx, latlngs, offsetX, offsetY, map = S.map, wrapLongitudes = false) {
   if (!Array.isArray(latlngs) || latlngs.length === 0) return;
   ctx.beginPath();
-  forEachPath(latlngs, (ring) => appendRingToPath(ctx, ring, offsetX, offsetY));
+  forEachPath(latlngs, (ring) => appendRingToPath(ctx, ring, offsetX, offsetY, map, wrapLongitudes));
 }
 
-export function appendRingToPath(ctx, ring, offsetX, offsetY) {
-  appendOpenPath(ctx, ring, offsetX, offsetY);
+export function appendRingToPath(ctx, ring, offsetX, offsetY, map = S.map, wrapLongitudes = false) {
+  appendOpenPath(ctx, ring, offsetX, offsetY, map, wrapLongitudes);
   if (Array.isArray(ring) && ring.some(isLatLng)) ctx.closePath();
 }
 
-export function renderLinePath(ctx, latlngs, offsetX, offsetY) {
+export function renderLinePath(ctx, latlngs, offsetX, offsetY, map = S.map, wrapLongitudes = false) {
   if (!Array.isArray(latlngs) || latlngs.length === 0) return;
   ctx.beginPath();
-  forEachPath(latlngs, (line) => appendOpenPath(ctx, line, offsetX, offsetY));
+  forEachPath(latlngs, (line) => appendOpenPath(ctx, line, offsetX, offsetY, map, wrapLongitudes));
 }
