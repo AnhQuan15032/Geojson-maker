@@ -39,7 +39,48 @@ export function ExportDrawer() {
           <Icon name="sparkles" className="w-4 h-4" />
           {' PNG (Transparent) '}
         </button>
+        {/* Hard-edge export: one output pixel per map pixel, with antialias coverage removed. */}
+        <button
+          id="btn-export-pixel-perfect-png"
+          type="button"
+          title="Hard pixel edges with no antialiasing; diagonals can look stepped"
+          onClick={() => { actions.downloadTransparentPNG(true, { pixelPerfect: true }) }}
+          className="p-3 bg-slate-700 hover:bg-slate-600 active:scale-[0.98] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 border border-cyan-500/40 transition"
+        >
+          <Icon name="scan-line" className="w-4 h-4 text-cyan-300" />
+          {' PNG (Pixel Perfect) '}
+        </button>
+        <p className="col-span-2 -mt-1 text-[9px] text-slate-500 text-center">
+          Pixel Perfect removes soft edge pixels; diagonals may appear stepped.
+        </p>
       </div>
+      <section className="mb-4 rounded-xl border border-cyan-500/25 bg-slate-800/75 p-3">
+        <div className="mb-2 flex items-center gap-2 text-xs font-bold text-cyan-200">
+          <Icon name="map" className="h-4 w-4" />
+          {' Full Map PNG (basemap + shapes) '}
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          <label className="text-[10px] text-slate-400">
+            Width (px)
+            <input id="png-world-width" type="number" min="1" max="65536" step="1" defaultValue="4096" className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-2 py-1.5 text-xs text-white" />
+          </label>
+          <label className="text-[10px] text-slate-400">
+            Height (px)
+            <input id="png-world-height" type="number" min="1" max="65536" step="1" defaultValue="4096" className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-2 py-1.5 text-xs text-white" />
+          </label>
+          <label className="text-[10px] text-slate-400">
+            Center longitude (°)
+            <input id="png-world-center" type="number" min="-180" max="180" step="1" defaultValue="180" className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-2 py-1.5 text-xs text-white" />
+          </label>
+          <button id="btn-export-world-png" type="button" onClick={() => { actions.downloadWorldPNG() }} className="col-span-3 p-3 bg-cyan-700 hover:bg-cyan-600 active:scale-[0.98] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-cyan-950/40 transition">
+            <Icon name="image" className="h-4 w-4" />
+            {' Export Full Map PNG '}
+          </button>
+        </div>
+        <p className="mt-2 text-[9px] leading-relaxed text-slate-400">
+          Uses the current basemap, visible tile overlays, and drawn shapes. Zoom/pan to frame the region; this seam shift affects the export only. Centering at 180° keeps Russia together. Large outputs download as a ZIP of PNG tiles (up to 512 million pixels total). Choose a raster basemap; its provider must allow CORS.
+        </p>
+      </section>
       {/* Quick Stats */}
       <div className="grid grid-cols-2 gap-2 mb-3 text-xs">
         <div className="bg-slate-800/90 p-2.5 rounded-xl border border-slate-700">
